@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.omdbapi.com https://www.wikidata.org; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Filmvergleich</title>
+<meta name="theme-color" content="#b5122b" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#2b0711" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Filme">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css"></head><body><main>
+<h1>Filmvergleich</h1>
+<section id="setup" hidden><h2>Einmal einrichten</h2>
+Die Wertungen kommen von OMDb. Dafür brauchst du einen eigenen, kostenlosen Schlüssel.
+<ul><li><a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">Schlüssel bei OMDb anfordern</a>, dort „FREE“ wählen</li><li>Den Link in der E-Mail von OMDb antippen, um ihn zu aktivieren</li><li>Den Schlüssel hier eintragen</li></ul>
+<form id="kf"><input id="key" aria-label="OMDb-Schlüssel" placeholder="OMDb-Schlüssel" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="ks">Speichern</button></form><p class="hint" id="kmsg" role="status"></p></section>
+<form id="f"><input id="q" type="search" aria-label="Filmtitel" placeholder="Filmtitel" autocomplete="off" enterkeyhint="search" maxlength="120"><button id="go">Suchen</button></form>
+<div id="msg" role="status"></div><div id="hits"></div>
+<div class="sort" id="sort" role="group" aria-label="Sortieren nach"></div>
+<ol id="list"></ol>
+<p class="hint">IMDb zeigt das Urteil des Publikums, Rotten Tomatoes und Metacritic das der Kritiker. Der Schnitt ist das Mittel der vorhandenen Wertungen, IMDb dafür mal zehn. Tippe auf eine Wertung, um beim Portal nachzusehen.</p>
+<p class="hint">Daten von OMDb, deutsche Titel von Wikidata. Liste und Schlüssel sind nur auf diesem Gerät gespeichert.</p>
+<button class="link" id="ck">Schlüssel ändern</button>
+</main><script src="app.js"></script></body></html>

@@ -1,5 +1,5 @@
-// Hält die App-Dateien offline bereit. Anfragen an OMDb und Wikidata bleiben unberührt.
-const CACHE = 'filmvergleich-1';
+// Hält die App-Dateien offline bereit. Anfragen an OMDb, Wikidata und Wikipedia bleiben unberührt.
+const CACHE = 'filmvergleich-2';
 const FILES = ['./', 'app.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'barlow-latin-400-normal.woff2', 'barlow-latin-500-normal.woff2', 'barlow-latin-600-normal.woff2',
   'barlow-condensed-latin-600-normal.woff2', 'barlow-condensed-latin-700-normal.woff2'];

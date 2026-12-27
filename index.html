@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.omdbapi.com https://www.wikidata.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.omdbapi.com https://www.wikidata.org https://en.wikipedia.org; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Filmvergleich</title>
 <meta name="theme-color" content="#b5122b" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#2b0711" media="(prefers-color-scheme: dark)">
@@ -19,6 +19,6 @@ Die Wertungen kommen von OMDb. Dafür brauchst du einen eigenen, kostenlosen Sch
 <div class="sort" id="sort" role="group" aria-label="Sortieren nach"></div>
 <ol id="list"></ol>
 <p class="hint">IMDb zeigt das Urteil des Publikums, Rotten Tomatoes und Metacritic das der Kritiker. Der Schnitt ist das Mittel der vorhandenen Wertungen, IMDb dafür mal zehn. Tippe auf eine Wertung, um beim Portal nachzusehen.</p>
-<p class="hint">Daten von OMDb, deutsche Titel von Wikidata. Liste und Schlüssel sind nur auf diesem Gerät gespeichert.</p>
+<p class="hint">Daten von OMDb, bei Lücken aus der englischen Wikipedia, deutsche Titel von Wikidata. Liste und Schlüssel sind nur auf diesem Gerät gespeichert.</p>
 <button class="link" id="ck">Schlüssel ändern</button>
 </main><script src="app.js"></script></body></html>

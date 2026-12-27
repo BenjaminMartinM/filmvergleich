@@ -35,7 +35,7 @@ function draw() {
   $('list').innerHTML = state.films.map(f => `<li><div class="main"><h2>${esc(f.title)} <small>${esc(f.year)}</small></h2>${PORTALS.map(p => {
     const v = f[p.k], top = state.films.length > 1 && v != null && v === best[p.k];
     return `<a class="row" target="_blank" rel="noopener" href="${esc(p.url(f))}"><span>${p.n}${top ? '<em>Bester</em>' : ''}</span><span class="num">${v == null ? '–' : p.show(v)}</span><span class="track"><i style="width:${v == null ? 0 : v * 100 / p.max}%"></i></span></a>`;
-  }).join('')}<div class="foot"><span>${f.date ? 'Stand ' + esc(f.date) : 'Beispiel, Stand Dez. 2026'}</span><button data-r="${esc(f.id)}">Aktualisieren</button><button data-x="${esc(f.id)}">Entfernen</button></div></div>
+  }).join('')}<div class="foot"><span>${f.date ? 'Stand ' + esc(f.date) : 'Beispiel, Stand Dez. 2026'}${f.wiki?.length ? '<br>' + esc(f.wiki.join(' und ')) + ' aus Wikipedia' : ''}</span><button data-r="${esc(f.id)}">Aktualisieren</button><button data-x="${esc(f.id)}">Entfernen</button></div></div>
     <div class="avg"><b>${avg(f) ?? '–'}</b>Schnitt</div></li>`).join('') || '<li class="empty" style="display:block;mask:none;-webkit-mask:none">Noch keine Filme. Gib oben einen Titel ein.</li>';
 }
 function drawHits() {
@@ -66,6 +66,24 @@ function explain(e) {
   else if (e.message === 'limit') say('Das Tageslimit von OMDb ist erreicht. Morgen geht es weiter.');
   else if (e.message === 'net') say('Keine Verbindung zu OMDb. Prüfe dein Internet und versuch es noch einmal.');
   else { console.error(e); say('Das hat nicht geklappt. Versuch es noch einmal.'); }
+}
+
+// Neue Filme haben bei OMDb oft noch keine Kritikerwertungen, im Wikipedia-Artikel stehen sie meist schon.
+const percent = (n, max = 100) => (n != null && +n <= max ? +n : null);
+function parseReviews(text) {
+  const rt = [...text.matchAll(/Rotten Tomatoes([^%\n]{0,140}?)\b(\d{1,3})%([^"“\n]{0,70})/g)]
+    .find(m => /critic|review|approval|rating|positive/i.test(m[1] + m[3]) && !/Metacritic|audience/i.test(m[1]));
+  const mc = text.match(/\b(\d{1,3}) out of 100 on Metacritic/) || text.match(/Metacritic(?:(?!Rotten Tomatoes)[^\n]){0,160}?\b(\d{1,3})(?: out of |\/)100/);
+  return { rt: percent(rt?.[2]), mc: percent(mc?.[1]) };
+}
+async function wikipedia(id) {
+  const api = (host, p) => getJson(`https://${host}/w/api.php?` + new URLSearchParams({ format: 'json', origin: '*', ...p }));
+  const item = (await api('www.wikidata.org', { action: 'query', list: 'search', srsearch: 'haswbstatement:P345=' + id, srlimit: '1' })).query?.search?.[0]?.title;
+  if (!item) return {};
+  const page = (await api('www.wikidata.org', { action: 'wbgetentities', ids: item, props: 'sitelinks', sitefilter: 'enwiki' })).entities?.[item]?.sitelinks?.enwiki?.title;
+  if (!page) return {};
+  const pages = (await api('en.wikipedia.org', { action: 'query', prop: 'extracts', explaintext: '1', redirects: '1', titles: page })).query?.pages || {};
+  return parseReviews(Object.values(pages)[0]?.extract || '');
 }
 
 // Deutsche Titel: Wikidata liefert zum Titel die IMDb-Nummer.
@@ -112,6 +130,15 @@ async function load(id, title) {
     const f = { id, title: title || m.Title, orig: m.Title, year: m.Year, imdb: number(m.imdbRating), rt: number(rt?.Value), mc: number(m.Metascore), date: new Date().toLocaleDateString('de-DE') };
     state.films = state.films.filter(x => x.id !== id).concat(f);
     save(); hits = []; drawHits(); draw(); $('q').value = '';
+    if (f.rt == null || f.mc == null) {
+      say('Sucht fehlende Wertungen …');
+      let found = null;
+      try { found = await wikipedia(id); } catch { /* Meldung unten */ }
+      f.wiki = PORTALS.filter(p => f[p.k] == null && found?.[p.k] != null).map(p => { f[p.k] = found[p.k]; return p.n; });
+      if (state.films.includes(f)) { save(); draw(); }
+      if (me !== run) return;
+      if (!found) { say(f.title + ' ist drin. Fehlende Wertungen ließen sich gerade nicht nachladen. Tippe später auf „Aktualisieren“.'); return; }
+    }
     say(f.title + (avg(f) == null ? ' ist drin, hat aber noch keine Wertungen.' : ' ist auf dem neuesten Stand.'));
   } catch (e) { if (me === run) explain(e); }
 }
